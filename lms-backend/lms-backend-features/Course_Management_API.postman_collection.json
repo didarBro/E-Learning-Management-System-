@@ -1,0 +1,5150 @@
+{
+  "info": {
+    "name": "Course Management API",
+    "description": "Complete Course Management & Content Module API collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "course-management"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"SecurePassword123!\",\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Doe\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Register a new user"
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData?.data?.accessToken) {",
+                  "    pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
+                  "  }",
+                  "  if (jsonData?.data?.refreshToken) {",
+                  "    pm.collectionVariables.set('refresh_token', jsonData.data.refreshToken);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"SecurePassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Authenticate user and receive tokens"
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const refreshToken = pm.collectionVariables.get('refresh_token');",
+                  "if (!refreshToken) {",
+                  "  console.warn('Refresh token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonData = pm.response.json();",
+                  "  if (jsonData?.data?.accessToken) {",
+                  "    pm.collectionVariables.set('access_token', jsonData.data.accessToken);",
+                  "  }",
+                  "  if (jsonData?.data?.refreshToken) {",
+                  "    pm.collectionVariables.set('refresh_token', jsonData.data.refreshToken);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "refresh"]
+            },
+            "description": "Obtain a new access token using the refresh token"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const refreshToken = pm.collectionVariables.get('refresh_token');",
+                  "if (!refreshToken) {",
+                  "  console.warn('Refresh token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.unset('access_token');",
+                  "  pm.collectionVariables.unset('refresh_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Invalidate the current refresh token"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get User Profile",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            },
+            "description": "Get the authenticated user's profile information"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/profile",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "profile"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"clxyz123abc456\",\n    \"email\": \"user@example.com\",\n    \"firstName\": \"John\",\n    \"lastName\": \"Doe\",\n    \"role\": \"STUDENT\",\n    \"phone\": \"+1234567890\",\n    \"bio\": \"Software developer passionate about learning\",\n    \"avatarUrl\": \"https://example.com/avatars/user.jpg\",\n    \"dateOfBirth\": \"1990-01-15\",\n    \"address\": {\n      \"street\": \"123 Main St\",\n      \"city\": \"New York\",\n      \"state\": \"NY\",\n      \"zipCode\": \"10001\",\n      \"country\": \"USA\"\n    },\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n    \"updatedAt\": \"2024-01-20T14:45:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update User Profile",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"phone\": \"+1234567890\",\n  \"bio\": \"Updated bio information\",\n  \"avatarUrl\": \"https://example.com/avatars/new-avatar.jpg\",\n  \"dateOfBirth\": \"1990-01-15\",\n  \"address\": {\n    \"street\": \"456 Oak Avenue\",\n    \"city\": \"Los Angeles\",\n    \"state\": \"CA\",\n    \"zipCode\": \"90001\",\n    \"country\": \"USA\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            },
+            "description": "Update the authenticated user's profile information"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"phone\": \"+1234567890\",\n  \"bio\": \"Updated bio information\",\n  \"avatarUrl\": \"https://example.com/avatars/new-avatar.jpg\",\n  \"dateOfBirth\": \"1990-01-15\",\n  \"address\": {\n    \"street\": \"456 Oak Avenue\",\n    \"city\": \"Los Angeles\",\n    \"state\": \"CA\",\n    \"zipCode\": \"90001\",\n    \"country\": \"USA\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/profile",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "profile"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profile updated successfully\",\n  \"data\": {\n    \"id\": \"clxyz123abc456\",\n    \"email\": \"user@example.com\",\n    \"firstName\": \"John\",\n    \"lastName\": \"Doe\",\n    \"role\": \"STUDENT\",\n    \"phone\": \"+1234567890\",\n    \"bio\": \"Updated bio information\",\n    \"avatarUrl\": \"https://example.com/avatars/new-avatar.jpg\",\n    \"dateOfBirth\": \"1990-01-15\",\n    \"address\": {\n      \"street\": \"456 Oak Avenue\",\n      \"city\": \"Los Angeles\",\n      \"state\": \"CA\",\n      \"zipCode\": \"90001\",\n      \"country\": \"USA\"\n    },\n    \"updatedAt\": \"2024-01-20T15:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api",
+          "host": ["{{base_url}}"],
+          "path": ["api"]
+        },
+        "description": "Check if the API is running"
+      },
+      "response": []
+    },
+    {
+      "name": "Courses",
+      "item": [
+        {
+          "name": "Create Course",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Full Stack Web Development\",\n  \"description\": \"Learn to build modern web applications using React, Node.js, and PostgreSQL\",\n  \"thumbnailUrl\": \"https://example.com/images/web-dev-thumb.jpg\",\n  \"introVideoUrl\": \"https://example.com/videos/intro.mp4\",\n  \"categoryId\": \"clcategory001\",\n  \"price\": 99.99,\n  \"discountedPrice\": 79.99\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses"]
+            },
+            "description": "Create a new course. Requires authentication - instructor ID is automatically extracted from JWT token. Only authenticated instructors can create courses. Note: categoryId is required. Use multipart/form-data for file uploads (thumbnail, promoVideo, attachments, certificateTemplate)."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Full Stack Web Development\",\n  \"description\": \"Learn to build modern web applications using React, Node.js, and PostgreSQL\",\n  \"thumbnailUrl\": \"https://example.com/images/web-dev-thumb.jpg\",\n  \"introVideoUrl\": \"https://example.com/videos/intro.mp4\",\n  \"categoryId\": \"clcategory001\",\n  \"price\": 99.99,\n  \"discountedPrice\": 79.99\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/courses",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "courses"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Course created successfully\",\n  \"data\": {\n    \"id\": \"clabc123xyz789\",\n    \"title\": \"Full Stack Web Development\",\n    \"description\": \"Learn to build modern web applications using React, Node.js, and PostgreSQL\",\n    \"thumbnailUrl\": \"https://example.com/images/web-dev-thumb.jpg\",\n    \"introVideoUrl\": \"https://example.com/videos/intro.mp4\",\n    \"status\": \"DRAFT\",\n    \"instructorId\": \"clxyz123abc456\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Course",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Advanced Full Stack Web Development\",\n  \"description\": \"Master advanced concepts in modern web development\",\n  \"thumbnailUrl\": \"https://example.com/images/advanced-thumb.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Update an existing course"
+          },
+          "response": []
+        },
+        {
+          "name": "Publish Course",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/:id/publish",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":id", "publish"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Publish a course (change status to PUBLISHED)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:id/overview",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":id", "overview"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get comprehensive course overview including course details, instructor information with profile, learning objectives, requirements, tags, reviews, ratings, statistics, and more - similar to Udemy course overview page"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/courses/:id/overview",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "courses", ":id", "overview"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Course overview retrieved successfully\",\n  \"data\": {\n    \"id\": \"clabc123xyz789\",\n    \"title\": \"Full Stack Web Development\",\n    \"description\": \"Learn to build modern web applications using React, Node.js, and PostgreSQL\",\n    \"thumbnailUrl\": \"https://example.com/images/web-dev-thumb.jpg\",\n    \"introVideoUrl\": \"https://example.com/videos/intro.mp4\",\n    \"status\": \"PUBLISHED\",\n    \"price\": 99.99,\n    \"discountedPrice\": 79.99,\n    \"level\": \"INTERMEDIATE\",\n    \"language\": \"English\",\n    \"captionsAvailable\": true,\n    \"totalDurationMinutes\": 90,\n    \"totalDurationSeconds\": 5400,\n    \"totalLectures\": 5,\n    \"totalSections\": 3,\n    \"averageRating\": 4.5,\n    \"ratingCount\": 4,\n    \"totalStudents\": 3,\n    \"category\": {\n      \"id\": \"clcategory001\",\n      \"name\": \"Web Development\",\n      \"slug\": \"web-development\",\n      \"description\": \"Learn web development technologies and frameworks\"\n    },\n    \"instructor\": {\n      \"id\": \"clxyz123abc456\",\n      \"firstName\": \"John\",\n      \"lastName\": \"Doe\",\n      \"email\": \"instructor@example.com\",\n      \"avatarUrl\": null,\n      \"bio\": \"10+ years of experience in web development\",\n      \"headline\": \"Senior Full Stack Developer & Instructor\",\n      \"totalStudents\": 5000,\n      \"totalCoursesCreated\": 15,\n      \"averageRating\": 4.8,\n      \"ratingCount\": 1200,\n      \"skills\": [\n        {\n          \"id\": \"clskill001\",\n          \"name\": \"React\"\n        },\n        {\n          \"id\": \"clskill002\",\n          \"name\": \"Node.js\"\n        }\n      ],\n      \"achievements\": [\n        {\n          \"id\": \"clachievement001\",\n          \"description\": \"Top Rated Instructor 2023\",\n          \"orderIndex\": 0\n        }\n      ]\n    },\n    \"objectives\": [\n      {\n        \"id\": \"clobj001\",\n        \"text\": \"Master React fundamentals and hooks\",\n        \"orderIndex\": 0\n      },\n      {\n        \"id\": \"clobj002\",\n        \"text\": \"Build RESTful APIs with Node.js and Express\",\n        \"orderIndex\": 1\n      }\n    ],\n    \"requirements\": [\n      {\n        \"id\": \"clreq001\",\n        \"text\": \"Basic knowledge of JavaScript\",\n        \"orderIndex\": 0\n      },\n      {\n        \"id\": \"clreq002\",\n        \"text\": \"Familiarity with HTML and CSS\",\n        \"orderIndex\": 1\n      }\n    ],\n    \"tags\": [\n      {\n        \"id\": \"cltag001\",\n        \"name\": \"React\"\n      },\n      {\n        \"id\": \"cltag002\",\n        \"name\": \"Node.js\"\n      },\n      {\n        \"id\": \"cltag003\",\n        \"name\": \"JavaScript\"\n      }\n    ],\n    \"previewTopicIds\": [\"cltopic001\"],\n    \"reviews\": [\n      {\n        \"id\": \"clreview001\",\n        \"rating\": 5,\n        \"comment\": \"Excellent course! Very comprehensive.\",\n        \"isVerifiedBuyer\": true,\n        \"helpfulCount\": 12,\n        \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n        \"user\": {\n          \"id\": \"clstudent001\",\n          \"firstName\": \"Jane\",\n          \"lastName\": \"Smith\",\n          \"avatarUrl\": null\n        },\n        \"helpfulnessCount\": 8\n      }\n    ],\n    \"ratingDistribution\": {\n      \"5\": 2,\n      \"4\": 1,\n      \"3\": 1,\n      \"2\": 0,\n      \"1\": 0\n    },\n    \"lastUpdated\": \"2024-01-01T00:00:00.000Z\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Course Content",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:id/content",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":id", "content"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get complete course structure with sections and topics"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/courses/:id/content",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "courses", ":id", "content"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Course content retrieved successfully\",\n  \"data\": {\n    \"id\": \"clabc123xyz789\",\n    \"title\": \"Full Stack Web Development\",\n    \"description\": \"Learn to build modern web applications\",\n    \"sections\": [\n      {\n        \"id\": \"clsection001\",\n        \"title\": \"Introduction to Web Development\",\n        \"orderIndex\": 1,\n        \"courseId\": \"clabc123xyz789\",\n        \"topics\": [\n          {\n            \"id\": \"cltopic001\",\n            \"title\": \"Introduction to HTML\",\n            \"videoUrl\": \"https://example.com/videos/html-intro.mp4\",\n            \"duration\": 600,\n            \"orderIndex\": 1,\n            \"sectionId\": \"clsection001\",\n            \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n            \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n          }\n        ],\n        \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n        \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n      }\n    ],\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Course Overview",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Learn to build modern web applications using React, Node.js, and PostgreSQL. Master full-stack development with hands-on projects.\",\n  \"thumbnailUrl\": \"https://example.com/images/web-dev-thumb-updated.jpg\",\n  \"introVideoUrl\": \"https://example.com/videos/intro-updated.mp4\",\n  \"discountedPrice\": 79.99,\n  \"categoryId\": \"clcategory001\",\n  \"tagIds\": [\"cltag001\", \"cltag002\", \"cltag003\"],\n  \"objectives\": [\n    {\n      \"text\": \"Master React fundamentals and hooks\",\n      \"orderIndex\": 0\n    },\n    {\n      \"text\": \"Build RESTful APIs with Node.js and Express\",\n      \"orderIndex\": 1\n    },\n    {\n      \"text\": \"Work with PostgreSQL databases\",\n      \"orderIndex\": 2\n    },\n    {\n      \"text\": \"Deploy full stack applications\",\n      \"orderIndex\": 3\n    }\n  ],\n  \"requirements\": [\n    {\n      \"text\": \"Basic knowledge of JavaScript\",\n      \"orderIndex\": 0\n    },\n    {\n      \"text\": \"Familiarity with HTML and CSS\",\n      \"orderIndex\": 1\n    },\n    {\n      \"text\": \"A computer with internet connection\",\n      \"orderIndex\": 2\n    }\n  ],\n  \"previewTopicIds\": [\"cltopic001\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/:id/overview",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":id", "overview"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Update course overview details including description, thumbnail, objectives, requirements, tags, and preview topics"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Updated course description\",\n  \"objectives\": [\n    {\n      \"text\": \"Master React fundamentals\",\n      \"orderIndex\": 0\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/courses/:id/overview",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "courses", ":id", "overview"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Course overview updated successfully\",\n  \"data\": {\n    \"id\": \"clabc123xyz789\",\n    \"title\": \"Full Stack Web Development\",\n    \"description\": \"Updated course description\",\n    \"objectives\": [\n      {\n        \"id\": \"clobj001\",\n        \"text\": \"Master React fundamentals\",\n        \"orderIndex\": 0\n      }\n    ],\n    \"requirements\": [],\n    \"tags\": [],\n    \"previewTopicIds\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Course Review",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"clxyz123abc456\",\n  \"rating\": 5,\n  \"comment\": \"Excellent course! Very comprehensive and well-structured. The instructor explains everything clearly.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/:id/reviews",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":id", "reviews"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Create or update a course review. If user is enrolled, they will be marked as verified buyer. If review exists, it will be updated. Requires authentication."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"clxyz123abc456\",\n  \"rating\": 5,\n  \"comment\": \"Great course!\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/courses/:id/reviews",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "courses", ":id", "reviews"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Review submitted successfully\",\n  \"data\": {\n    \"id\": \"clreview001\",\n    \"rating\": 5,\n    \"comment\": \"Great course!\",\n    \"isVerifiedBuyer\": true,\n    \"helpfulCount\": 0,\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"user\": {\n      \"id\": \"clxyz123abc456\",\n      \"firstName\": \"John\",\n      \"lastName\": \"Doe\",\n      \"avatarUrl\": null\n    },\n    \"helpfulnessCount\": 0\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Course Reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:id/reviews?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":id", "reviews"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10)"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get all reviews for a specific course with pagination, rating distribution, and average rating"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/courses/:id/reviews?page=1&limit=10",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "courses", ":id", "reviews"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reviews retrieved successfully\",\n  \"data\": {\n    \"reviews\": [\n      {\n        \"id\": \"clreview001\",\n        \"rating\": 5,\n        \"comment\": \"Excellent course! Very comprehensive and well-structured.\",\n        \"isVerifiedBuyer\": true,\n        \"helpfulCount\": 12,\n        \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n        \"updatedAt\": \"2024-01-01T00:00:00.000Z\",\n        \"user\": {\n          \"id\": \"clxyz123abc456\",\n          \"firstName\": \"John\",\n          \"lastName\": \"Doe\",\n          \"avatarUrl\": null\n        },\n        \"helpfulnessCount\": 8\n      },\n      {\n        \"id\": \"clreview002\",\n        \"rating\": 4,\n        \"comment\": \"Great content, but could use more practical examples.\",\n        \"isVerifiedBuyer\": true,\n        \"helpfulCount\": 8,\n        \"createdAt\": \"2024-01-02T00:00:00.000Z\",\n        \"updatedAt\": \"2024-01-02T00:00:00.000Z\",\n        \"user\": {\n          \"id\": \"clxyz123abc457\",\n          \"firstName\": \"Jane\",\n          \"lastName\": \"Smith\",\n          \"avatarUrl\": null\n        },\n        \"helpfulnessCount\": 5\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 2,\n      \"totalPages\": 1\n    },\n    \"ratingDistribution\": {\n      \"5\": 1,\n      \"4\": 1,\n      \"3\": 0,\n      \"2\": 0,\n      \"1\": 0\n    },\n    \"averageRating\": 4.5,\n    \"totalReviews\": 2\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses?page=1&limit=10&status=PUBLISHED&categoryId=clcategory001&level=INTERMEDIATE",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10, max: 100)"
+                },
+                {
+                  "key": "status",
+                  "value": "PUBLISHED",
+                  "description": "Filter by course status (DRAFT, PUBLISHED, ARCHIVED)"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "clcategory001",
+                  "description": "Filter by category ID"
+                },
+                {
+                  "key": "instructorId",
+                  "value": "",
+                  "description": "Filter by instructor ID"
+                },
+                {
+                  "key": "level",
+                  "value": "INTERMEDIATE",
+                  "description": "Filter by course level (BEGINNER, INTERMEDIATE, ADVANCED, ALL_LEVELS)"
+                }
+              ]
+            },
+            "description": "Get all courses with pagination and optional filtering by status, category, instructor, or level"
+          },
+          "response": []
+        },
+        {
+          "name": "Search Courses by Category Name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/search/by-category?categoryName=Web Development&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "search", "by-category"],
+              "query": [
+                {
+                  "key": "categoryName",
+                  "value": "Web Development",
+                  "description": "Category name to search for (case-insensitive, partial match)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10, max: 100)"
+                }
+              ]
+            },
+            "description": "Search and filter courses by category name. Returns all courses in categories matching the search term (case-insensitive, partial match)."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Courses by Course Name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/search/by-name?q=React&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "search", "by-name"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "React",
+                  "description": "Search query to match against course titles (case-insensitive, partial match)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10, max: 100)"
+                }
+              ]
+            },
+            "description": "Search courses by course name/title. Returns courses with titles matching the search query (case-insensitive, partial match)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course by ID, Slug, or Name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789",
+                  "description": "Course ID, slug, or name"
+                }
+              ]
+            },
+            "description": "Get a specific course by ID, slug, or name. Returns full course information including instructor, category, tags, and metadata."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course by Slug or Name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/by-slug/:slugOrName",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "by-slug", ":slugOrName"],
+              "variable": [
+                {
+                  "key": "slugOrName",
+                  "value": "full-stack-web-development",
+                  "description": "Course slug or name"
+                }
+              ]
+            },
+            "description": "Get a course by its slug or name. Returns full course information."
+          },
+          "response": []
+        },
+        {
+          "name": "Create or Update Course Curriculum",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "sections",
+                  "value": "[{\"title\":\"Introduction\",\"orderIndex\":1,\"topics\":[{\"title\":\"Welcome\",\"orderIndex\":1,\"durationSeconds\":300}]},{\"title\":\"Basics\",\"orderIndex\":2,\"topics\":[{\"title\":\"Getting Started\",\"orderIndex\":1,\"durationSeconds\":600}]}]",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/curriculum",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "curriculum"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Create or update course curriculum with sections and topics. Supports file uploads (topicVideos, topicAttachments). Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course Curriculum",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/curriculum",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "curriculum"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get complete course curriculum with all sections and topics in order"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course Meta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/meta",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "meta"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get course metadata including total duration, total lectures, average rating, rating count, total students, and last updated date"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Full Course Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/full",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "full"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get complete course details including all related data (instructor, category, tags, sections, topics, reviews, enrollments)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course Instructor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/instructor",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "instructor"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get instructor information for a specific course"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Web Development\",\n  \"slug\": \"web-development\",\n  \"description\": \"Learn web development technologies and frameworks\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories"]
+            },
+            "description": "Create a new category. Name and slug must be unique. Slug must be lowercase alphanumeric with hyphens."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories"]
+            },
+            "description": "Get all categories ordered by name"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Category by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/categories/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clcategory001"
+                }
+              ]
+            },
+            "description": "Get a category by its ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Category by Slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/categories/slug/:slug",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories", "slug", ":slug"],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "web-development"
+                }
+              ]
+            },
+            "description": "Get a category by its slug"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Advanced Web Development\",\n  \"description\": \"Updated description\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/categories/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clcategory001"
+                }
+              ]
+            },
+            "description": "Update a category. Name and slug must be unique if changed."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/categories/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clcategory001"
+                }
+              ]
+            },
+            "description": "Delete a category"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Instructors",
+      "item": [
+        {
+          "name": "Get Instructor's Courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/instructors/:id/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "instructors", ":id", "courses"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clxyz123abc456"
+                }
+              ]
+            },
+            "description": "Get all courses created by an instructor"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/instructors/:id/courses",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "instructors", ":id", "courses"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "clxyz123abc456"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Instructor courses retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"clabc123xyz789\",\n      \"title\": \"Full Stack Web Development\",\n      \"description\": \"Learn to build modern web applications\",\n      \"status\": \"PUBLISHED\",\n      \"instructorId\": \"clxyz123abc456\",\n      \"instructor\": {\n        \"id\": \"clxyz123abc456\",\n        \"firstName\": \"John\",\n        \"lastName\": \"Doe\"\n      }\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sections",
+      "item": [
+        {
+          "name": "Create Section",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Introduction to Web Development\",\n  \"orderIndex\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/sections",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "sections"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Create a new section in a course (requires authentication). Description and orderIndex are optional. If orderIndex is not provided, it will be auto-generated."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Introduction to Web Development\",\n  \"orderIndex\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/courses/:courseId/sections",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "courses", ":courseId", "sections"],
+                  "variable": [
+                    {
+                      "key": "courseId",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Section created successfully\",\n  \"data\": {\n    \"id\": \"clsection001\",\n    \"title\": \"Introduction to Web Development\",\n    \"orderIndex\": 1,\n    \"courseId\": \"clabc123xyz789\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Sections for Course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/sections",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "sections"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get all sections for a specific course"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Section",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Advanced Web Development Concepts\",\n  \"description\": \"Updated section description\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/sections/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "sections", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Update an existing section (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Sections for Course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/sections",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "sections"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get all sections for a specific course"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Section (Course Controller Route)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Advanced Web Development Concepts\",\n  \"description\": \"Updated section description\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/sections/:sectionId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "sections", ":sectionId"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Update an existing section (alternative route from course controller, requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Reorder Sections",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sectionIds\": [\"clsection003\", \"clsection001\", \"clsection002\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/sections/reorder",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "sections", "reorder"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Reorder sections in a course by providing ordered array of section IDs (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Section",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sections/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "sections", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Delete a section and all its topics (requires authentication)"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/sections/:id",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "sections", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "clsection001"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Section deleted successfully\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Section (Course Controller Route)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/courses/sections/:sectionId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "sections", ":sectionId"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Delete a section and all its topics (alternative route from course controller, requires authentication)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Topics",
+      "item": [
+        {
+          "name": "Create Topic",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Introduction to HTML\",\n  \"videoUrl\": \"https://example.com/videos/html-intro.mp4\",\n  \"durationSeconds\": 600,\n  \"orderIndex\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/sections/:sectionId/topics",
+              "host": ["{{base_url}}"],
+              "path": ["api", "sections", ":sectionId", "topics"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Create a new topic in a section (requires authentication). Supports file uploads (video, attachments). Use multipart/form-data for file uploads."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Introduction to HTML\",\n  \"videoUrl\": \"https://example.com/videos/html-intro.mp4\",\n  \"duration\": 600,\n  \"orderIndex\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/courses/sections/:sectionId/topics",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "courses", "sections", ":sectionId", "topics"],
+                  "variable": [
+                    {
+                      "key": "sectionId",
+                      "value": "clsection001"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Topic created successfully\",\n  \"data\": {\n    \"id\": \"cltopic001\",\n    \"title\": \"Introduction to HTML\",\n    \"videoUrl\": \"https://example.com/videos/html-intro.mp4\",\n    \"duration\": 600,\n    \"orderIndex\": 1,\n    \"sectionId\": \"clsection001\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Topic",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"HTML Basics & Semantics\",\n  \"description\": \"Updated topic description\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/topics/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "topics", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Update an existing topic (requires authentication). Supports file uploads (video, attachments). Use multipart/form-data for file uploads."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Topic Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/topics/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "topics", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Get detailed information about a topic"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/topics/:id",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "topics", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "cltopic001"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Topic retrieved successfully\",\n  \"data\": {\n    \"id\": \"cltopic001\",\n    \"title\": \"Introduction to HTML\",\n    \"videoUrl\": \"https://example.com/videos/html-intro.mp4\",\n    \"duration\": 600,\n    \"orderIndex\": 1,\n    \"sectionId\": \"clsection001\",\n    \"section\": {\n      \"id\": \"clsection001\",\n      \"title\": \"Introduction to Web Development\",\n      \"course\": {\n        \"id\": \"clabc123xyz789\",\n        \"title\": \"Full Stack Web Development\"\n      }\n    },\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Topic (Course Controller Route)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Introduction to HTML\",\n  \"videoUrl\": \"https://example.com/videos/html-intro.mp4\",\n  \"durationSeconds\": 600,\n  \"orderIndex\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/sections/:sectionId/topics",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "sections", ":sectionId", "topics"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Create a new topic in a section (alternative route from course controller, requires authentication). Supports file uploads."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Topic (Course Controller Route)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"HTML Basics & Semantics\",\n  \"description\": \"Updated topic description\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/topics/:topicId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "topics", ":topicId"],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Update an existing topic (alternative route from course controller, requires authentication). Supports file uploads."
+          },
+          "response": []
+        },
+        {
+          "name": "Reorder Topics",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topicIds\": [\"cltopic003\", \"cltopic001\", \"cltopic002\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/sections/:sectionId/topics/reorder",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "sections", ":sectionId", "topics", "reorder"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Reorder topics in a section by providing ordered array of topic IDs (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Topic",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/topics/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "topics", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Delete a topic (requires authentication)"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/topics/:id",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "topics", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "cltopic001"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Topic deleted successfully\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Topic (Course Controller Route)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Please login first to get an access token.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/courses/topics/:topicId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "topics", ":topicId"],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Delete a topic (alternative route from course controller, requires authentication)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Create Payment",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "try {",
+                  "  jsonData = pm.response.json();",
+                  "} catch (e) {",
+                  "  console.warn('Response is not JSON');",
+                  "}",
+                  "",
+                  "const payment = jsonData?.data;",
+                  "const gatewayResponse = payment?.gatewayResponse;",
+                  "const gatewayData = gatewayResponse?.gatewayData;",
+                  "",
+                  "const checkoutUrl = gatewayData?.checkoutUrl || gatewayResponse?.paymentUrl;",
+                  "const sessionId = gatewayData?.sessionId || null;",
+                  "const transactionId = payment?.transactionId || null;",
+                  "const paymentId = payment?.id || null;",
+                  "",
+                  "if (paymentId) pm.collectionVariables.set('last_payment_id', paymentId);",
+                  "if (transactionId) pm.collectionVariables.set('last_transaction_id', transactionId);",
+                  "if (sessionId) pm.collectionVariables.set('last_session_id', sessionId);",
+                  "if (checkoutUrl) pm.collectionVariables.set('last_checkout_url', checkoutUrl);",
+                  "",
+                  "if (checkoutUrl) {",
+                  "  console.log('Open this URL in your browser to complete payment:', checkoutUrl);",
+                  "  const template = `<div style=\\\"font-family: sans-serif\\\">` +",
+                  "    `<h3>Stripe Checkout</h3>` +",
+                  "    `<p><a href=\\\"{{url}}\\\" target=\\\"_blank\\\">Open Checkout</a></p>` +",
+                  "    `<p style=\\\"word-break: break-all\\\"><small>{{url}}</small></p>` +",
+                  "    `</div>`;",
+                  "  pm.visualizer.set(template, { url: checkoutUrl });",
+                  "}",
+                  "",
+                  "pm.test('Payment created successfully', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "  pm.expect(!!paymentId).to.be.true;",
+                  "  pm.expect(!!transactionId).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 99.99,\n  \"currency\": \"USD\",\n  \"courseId\": \"clabc123xyz789\",\n  \"gateway\": \"STRIPE\",\n  \"metadata\": {\n    \"customerName\": \"John Doe\",\n    \"customerEmail\": \"john@example.com\",\n    \"productName\": \"Full Stack Web Development Course\",\n    \"productDescription\": \"Learn to build modern web applications\",\n    \"successUrl\": \"http://localhost:3000/payment/success?session_id={CHECKOUT_SESSION_ID}\",\n    \"cancelUrl\": \"http://localhost:3000/payment/cancel\",\n    \"useCheckout\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"]
+            },
+            "description": "Create a new payment with Stripe Checkout (redirects to Stripe's hosted page) or SSLCommerce gateway. Requires authentication. userId is automatically extracted from the JWT token. Returns paymentUrl for redirecting to Stripe Checkout page. Set useCheckout: false in metadata to use Payment Intent (embedded form) instead."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 99.99,\n  \"currency\": \"USD\",\n  \"userId\": \"clxyz123abc456\",\n  \"courseId\": \"clabc123xyz789\",\n  \"gateway\": \"STRIPE\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/payments",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "payments"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment created successfully\",\n  \"data\": {\n    \"id\": \"clpayment001\",\n    \"userId\": \"clxyz123abc456\",\n    \"courseId\": \"clabc123xyz789\",\n    \"amount\": 99.99,\n    \"currency\": \"USD\",\n    \"status\": \"PENDING\",\n    \"gateway\": \"STRIPE\",\n    \"transactionId\": \"pi_1234567890\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\",\n    \"gatewayResponse\": {\n      \"success\": true,\n      \"status\": \"PENDING\",\n      \"transactionId\": \"pi_1234567890\",\n      \"amount\": 99.99,\n      \"currency\": \"USD\",\n      \"gatewayData\": {\n        \"clientSecret\": \"pi_1234567890_secret_xxx\",\n        \"paymentIntentId\": \"pi_1234567890\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Verify Last Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"{{last_transaction_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/verify",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "verify"]
+            },
+            "description": "Verifies the most recent payment using the stored transactionId (set by Create Payment). Run this after completing Stripe Checkout in the browser."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"pi_1234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/verify",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "verify"]
+            },
+            "description": "Verify a payment transaction status. When payment status becomes SUCCESS, the user is automatically enrolled in the course (if courseId is provided)."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"transactionId\": \"pi_1234567890\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/payments/verify",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "payments", "verify"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified successfully\",\n  \"data\": {\n    \"payment\": {\n      \"id\": \"clpayment001\",\n      \"userId\": \"clxyz123abc456\",\n      \"courseId\": \"clabc123xyz789\",\n      \"amount\": 99.99,\n      \"currency\": \"USD\",\n      \"status\": \"SUCCESS\",\n      \"gateway\": \"STRIPE\",\n      \"transactionId\": \"pi_1234567890\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n    },\n    \"verification\": {\n      \"success\": true,\n      \"status\": \"SUCCESS\",\n      \"transactionId\": \"pi_1234567890\",\n      \"amount\": 99.99,\n      \"currency\": \"USD\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refund Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"pi_1234567890\",\n  \"amount\": 50.0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/refund",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "refund"]
+            },
+            "description": "Process a refund for a payment (partial or full)"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"transactionId\": \"pi_1234567890\",\n  \"amount\": 50.0\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/payments/refund",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "payments", "refund"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Refund processed successfully\",\n  \"data\": {\n    \"payment\": {\n      \"id\": \"clpayment001\",\n      \"userId\": \"clxyz123abc456\",\n      \"amount\": 99.99,\n      \"status\": \"REFUNDED\",\n      \"refundAmount\": 50.0,\n      \"refundedAt\": \"2024-01-01T12:00:00.000Z\"\n    },\n    \"refund\": {\n      \"success\": true,\n      \"status\": \"REFUNDED\",\n      \"transactionId\": \"re_1234567890\",\n      \"amount\": 50.0\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Payment by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payments/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clpayment001"
+                }
+              ]
+            },
+            "description": "Get payment details by payment ID"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/payments/:id",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "payments", ":id"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "clpayment001"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment retrieved successfully\",\n  \"data\": {\n    \"id\": \"clpayment001\",\n    \"userId\": \"clxyz123abc456\",\n    \"courseId\": \"clabc123xyz789\",\n    \"amount\": 99.99,\n    \"currency\": \"USD\",\n    \"status\": \"SUCCESS\",\n    \"gateway\": \"STRIPE\",\n    \"transactionId\": \"pi_1234567890\",\n    \"user\": {\n      \"id\": \"clxyz123abc456\",\n      \"firstName\": \"John\",\n      \"lastName\": \"Doe\",\n      \"email\": \"john@example.com\"\n    },\n    \"course\": {\n      \"id\": \"clabc123xyz789\",\n      \"title\": \"Full Stack Web Development\"\n    },\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Payment by Transaction ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payments/transaction/:transactionId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "transaction", ":transactionId"],
+              "variable": [
+                {
+                  "key": "transactionId",
+                  "value": "pi_1234567890"
+                }
+              ]
+            },
+            "description": "Get payment details by gateway transaction ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payments/user/:userId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "user", ":userId"],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "clxyz123abc456"
+                }
+              ]
+            },
+            "description": "Get all payments for a specific user"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/payments/user/:userId",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "payments", "user", ":userId"],
+                  "variable": [
+                    {
+                      "key": "userId",
+                      "value": "clxyz123abc456"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User payments retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"clpayment001\",\n      \"userId\": \"clxyz123abc456\",\n      \"courseId\": \"clabc123xyz789\",\n      \"amount\": 99.99,\n      \"currency\": \"USD\",\n      \"status\": \"SUCCESS\",\n      \"gateway\": \"STRIPE\",\n      \"transactionId\": \"pi_1234567890\",\n      \"course\": {\n        \"id\": \"clabc123xyz789\",\n        \"title\": \"Full Stack Web Development\"\n      },\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Payment Success Callback (Stripe)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payments/success?session_id=cs_test_1234567890",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "success"],
+              "query": [
+                {
+                  "key": "session_id",
+                  "value": "cs_test_1234567890",
+                  "description": "Stripe checkout session ID"
+                }
+              ]
+            },
+            "description": "Payment success callback endpoint for Stripe redirects. Automatically verifies the payment when user is redirected from Stripe Checkout."
+          },
+          "response": []
+        },
+        {
+          "name": "Payment Cancel Callback (Stripe)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payments/cancel?session_id=cs_test_1234567890",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "cancel"],
+              "query": [
+                {
+                  "key": "session_id",
+                  "value": "cs_test_1234567890",
+                  "description": "Stripe checkout session ID (optional)"
+                }
+              ]
+            },
+            "description": "Payment cancellation callback endpoint for Stripe redirects"
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect to Payment Gateway (SSLCommerce)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payments/redirect/:paymentId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "redirect", ":paymentId"],
+              "variable": [
+                {
+                  "key": "paymentId",
+                  "value": "clpayment001"
+                }
+              ]
+            },
+            "description": "Redirect to SSLCommerce payment gateway. Returns HTML form that auto-submits to SSLCommerce."
+          },
+          "response": []
+        },
+        {
+          "name": "Payment Success Callback (SSLCommerce POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VALID\",\n  \"tran_id\": \"5E1211026777891021196\",\n  \"val_id\": \"2401041055231q37Q2u5\",\n  \"amount\": \"99.99\",\n  \"store_amount\": \"99.99\",\n  \"currency\": \"USD\",\n  \"card_type\": \"VISA\",\n  \"card_no\": \"411111XXXXXX1111\",\n  \"bank_tran_id\": \"2401041055231q37Q2u5\",\n  \"store_id\": \"your_store_id\",\n  \"verify_sign\": \"verify_signature_here\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/success",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "success"]
+            },
+            "description": "Payment success callback endpoint for SSLCommerce. SSLCommerce sends POST data with payment information."
+          },
+          "response": []
+        },
+        {
+          "name": "Payment Fail Callback (SSLCommerce POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"FAILED\",\n  \"tran_id\": \"5E1211026777891021196\",\n  \"error\": \"Transaction failed\",\n  \"store_id\": \"your_store_id\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/fail",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "fail"]
+            },
+            "description": "Payment failure callback endpoint for SSLCommerce. SSLCommerce sends POST data when payment fails."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Enrollments",
+      "item": [
+        {
+          "name": "Enroll in Course",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/enrollments/course/:courseId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "enrollments", "course", ":courseId"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Enroll the authenticated user in a course"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/enrollments/course/:courseId",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "enrollments", "course", ":courseId"],
+                  "variable": [
+                    {
+                      "key": "courseId",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User enrolled successfully\",\n  \"data\": {\n    \"id\": \"clenrollment001\",\n    \"userId\": \"clxyz123abc456\",\n    \"courseId\": \"clabc123xyz789\",\n    \"instructorId\": \"clinstructor001\",\n    \"enrolledAt\": \"2024-01-01T00:00:00.000Z\",\n    \"course\": {\n      \"id\": \"clabc123xyz789\",\n      \"title\": \"Full Stack Web Development\",\n      \"description\": \"Learn to build modern web applications\",\n      \"thumbnailUrl\": \"https://example.com/images/web-dev-thumb.jpg\",\n      \"instructorId\": \"clinstructor001\"\n    },\n    \"user\": {\n      \"id\": \"clxyz123abc456\",\n      \"firstName\": \"John\",\n      \"lastName\": \"Doe\",\n      \"email\": \"john@example.com\"\n    },\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Courses",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/enrollments/my-courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "enrollments", "my-courses"]
+            },
+            "description": "Get all courses enrolled by the authenticated user"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/enrollments/my-courses",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "enrollments", "my-courses"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User enrollments retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"clenrollment001\",\n      \"userId\": \"clxyz123abc456\",\n      \"courseId\": \"clabc123xyz789\",\n      \"instructorId\": \"clinstructor001\",\n      \"enrolledAt\": \"2024-01-01T00:00:00.000Z\",\n      \"course\": {\n        \"id\": \"clabc123xyz789\",\n        \"title\": \"Full Stack Web Development\",\n        \"description\": \"Learn to build modern web applications\",\n        \"thumbnailUrl\": \"https://example.com/images/web-dev-thumb.jpg\",\n        \"instructorId\": \"clinstructor001\",\n        \"instructor\": {\n          \"id\": \"clinstructor001\",\n          \"firstName\": \"Jane\",\n          \"lastName\": \"Smith\",\n          \"email\": \"jane@example.com\"\n        },\n        \"_count\": {\n          \"sections\": 5\n        }\n      },\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get User Enrollments",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/enrollments/user/:userId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "enrollments", "user", ":userId"],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "clxyz123abc456"
+                }
+              ]
+            },
+            "description": "Get all courses enrolled by a specific user"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course Enrollments",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/enrollments/course/:courseId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "enrollments", "course", ":courseId"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get all users enrolled in a specific course"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Instructor Enrollments",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/enrollments/instructor/:instructorId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "enrollments", "instructor", ":instructorId"],
+              "variable": [
+                {
+                  "key": "instructorId",
+                  "value": "clinstructor001"
+                }
+              ]
+            },
+            "description": "Get all enrollments for courses created by an instructor"
+          },
+          "response": []
+        },
+        {
+          "name": "Check Enrollment Status",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/enrollments/check/:courseId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "enrollments", "check", ":courseId"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Check if the authenticated user is enrolled in a course"
+          },
+          "response": [
+            {
+              "name": "Enrolled",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/enrollments/check/:courseId",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "enrollments", "check", ":courseId"],
+                  "variable": [
+                    {
+                      "key": "courseId",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Enrollment status retrieved\",\n  \"data\": {\n    \"isEnrolled\": true,\n    \"enrollment\": {\n      \"id\": \"clenrollment001\",\n      \"userId\": \"clxyz123abc456\",\n      \"courseId\": \"clabc123xyz789\",\n      \"instructorId\": \"clinstructor001\",\n      \"enrolledAt\": \"2024-01-01T00:00:00.000Z\"\n    }\n  }\n}"
+            },
+            {
+              "name": "Not Enrolled",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/enrollments/check/:courseId",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "enrollments", "check", ":courseId"],
+                  "variable": [
+                    {
+                      "key": "courseId",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Enrollment status retrieved\",\n  \"data\": {\n    \"isEnrolled\": false,\n    \"enrollment\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unenroll from Course",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/enrollments/course/:courseId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "enrollments", "course", ":courseId"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Unenroll the authenticated user from a course"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/enrollments/course/:courseId",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "enrollments", "course", ":courseId"],
+                  "variable": [
+                    {
+                      "key": "courseId",
+                      "value": "clabc123xyz789"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User unenrolled successfully\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Assessments",
+      "item": [
+        {
+          "name": "Create Assessment",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"QUIZ\",\n  \"title\": \"Section 1 Quiz\",\n  \"description\": \"Test your knowledge on Section 1 topics\",\n  \"instructions\": \"Answer all questions. You have 30 minutes to complete.\",\n  \"questions\": [\n    {\n      \"question\": \"What is React?\",\n      \"type\": \"multiple-choice\",\n      \"options\": [\"A JavaScript library\", \"A database\", \"A CSS framework\", \"An operating system\"],\n      \"correctAnswer\": \"A JavaScript library\",\n      \"points\": 10\n    },\n    {\n      \"question\": \"What does JSX stand for?\",\n      \"type\": \"short-answer\",\n      \"correctAnswer\": \"JavaScript XML\",\n      \"points\": 10\n    }\n  ],\n  \"timeLimit\": 30,\n  \"passingScore\": 70,\n  \"maxAttempts\": 3,\n  \"isAutoGraded\": true,\n  \"totalPoints\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/assessments/sections/:sectionId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", "sections", ":sectionId"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Create an assessment (quiz or assignment) for a section. Instructor only. Example shows a QUIZ type."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Assignment",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ASSIGNMENT\",\n  \"title\": \"Project: Build a Todo App\",\n  \"description\": \"Create a todo application using React\",\n  \"instructions\": \"Build a fully functional todo app with add, edit, delete, and filter features. Submit your code and a screenshot.\",\n  \"attachments\": [\"https://example.com/files/project-requirements.pdf\"],\n  \"maxFileSize\": 10,\n  \"allowedFileTypes\": [\"zip\", \"pdf\", \"png\", \"jpg\"],\n  \"dueDate\": \"2024-12-31T23:59:59Z\",\n  \"totalPoints\": 100,\n  \"passingScore\": 60\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/assessments/sections/:sectionId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", "sections", ":sectionId"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Create an assignment for a section. Instructor only."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Assessment by Section",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/assessments/sections/:sectionId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", "sections", ":sectionId"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Get assessment details for a section"
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Quiz",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    {\n      \"questionId\": \"0\",\n      \"answer\": \"A JavaScript library\"\n    },\n    {\n      \"questionId\": \"1\",\n      \"answer\": \"JavaScript XML\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/assessments/:assessmentId/submit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", ":assessmentId", "submit"],
+              "variable": [
+                {
+                  "key": "assessmentId",
+                  "value": "classessment001"
+                }
+              ]
+            },
+            "description": "Submit a quiz. Requires all section topics to be completed first. Auto-graded if enabled."
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Assignment",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submissionFiles\": [\"https://example.com/uploads/project.zip\", \"https://example.com/uploads/screenshot.png\"],\n  \"submissionText\": \"I have completed the todo app project. The app includes all required features: add, edit, delete, and filter todos. Please find the code in the zip file and screenshots attached.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/assessments/:assessmentId/submit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", ":assessmentId", "submit"],
+              "variable": [
+                {
+                  "key": "assessmentId",
+                  "value": "classessment001"
+                }
+              ]
+            },
+            "description": "Submit an assignment. Requires all section topics to be completed first. Will be evaluated by instructor."
+          },
+          "response": []
+        },
+        {
+          "name": "Evaluate Submission",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grade\": 85,\n  \"feedback\": \"Great work! Your todo app is well-structured and includes all required features. Consider adding local storage persistence for bonus points.\",\n  \"isPassed\": true,\n  \"evaluation\": {\n    \"functionality\": 20,\n    \"codeQuality\": 18,\n    \"design\": 17,\n    \"documentation\": 15,\n    \"bonus\": 15\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/assessments/submissions/:submissionId/evaluate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", "submissions", ":submissionId", "evaluate"],
+              "variable": [
+                {
+                  "key": "submissionId",
+                  "value": "clsubmission001"
+                }
+              ]
+            },
+            "description": "Evaluate an assignment submission. Instructor only. If passed, automatically unlocks next section."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Submissions",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/assessments/:assessmentId/submissions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", ":assessmentId", "submissions"],
+              "variable": [
+                {
+                  "key": "assessmentId",
+                  "value": "classessment001"
+                }
+              ]
+            },
+            "description": "Get all submissions by the authenticated user for an assessment"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Submissions (Instructor)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/assessments/:assessmentId/submissions/all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", ":assessmentId", "submissions", "all"],
+              "variable": [
+                {
+                  "key": "assessmentId",
+                  "value": "classessment001"
+                }
+              ]
+            },
+            "description": "Get all submissions for an assessment. Instructor only."
+          },
+          "response": []
+        },
+        {
+          "name": "Check Section Unlock Status",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/assessments/sections/:sectionId/unlock-status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", "sections", ":sectionId", "unlock-status"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Check if a section is unlocked for the authenticated user. Returns unlock status and reason."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Section Completion Status",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/assessments/sections/:sectionId/completion-status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", "sections", ":sectionId", "completion-status"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Get section completion status including topics completed, assessment status, and unlock information"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Topic Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isCompleted\": true,\n  \"videoPosition\": 600,\n  \"completionPercentage\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/assessments/topics/:topicId/progress",
+              "host": ["{{base_url}}"],
+              "path": ["api", "assessments", "topics", ":topicId", "progress"],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Mark topic progress/completion. When all topics in a section are completed, the assessment becomes available. If section has no assessment, next section unlocks automatically."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Course Curriculum",
+      "item": [
+        {
+          "name": "Create Curriculum (Full curriculum)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "sections",
+                  "value": "[{\"title\":\"Introduction\",\"description\":\"Getting started with the course\",\"orderIndex\":1,\"topics\":[{\"title\":\"Welcome to the Course\",\"description\":\"Introduction video\",\"orderIndex\":1,\"durationSeconds\":300,\"isFree\":true}]},{\"title\":\"Core Concepts\",\"description\":\"Essential concepts and fundamentals\",\"orderIndex\":2,\"topics\":[{\"title\":\"First Topic\",\"orderIndex\":1,\"durationSeconds\":600},{\"title\":\"Second Topic\",\"orderIndex\":2,\"durationSeconds\":450}]}]",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/curriculum",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "curriculum"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Create or update the complete curriculum for a course including all sections and topics. Supports file uploads (topicVideos, topicAttachments). Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Add individual sections",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Introduction to Web Development\",\n  \"description\": \"Learn the basics of web development\",\n  \"orderIndex\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/sections",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "sections"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Add a new section to a course. Requires authentication. If orderIndex is not provided, it will be auto-generated."
+          },
+          "response": []
+        },
+        {
+          "name": "Add individual topic",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Introduction Video",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Welcome to the course",
+                  "type": "text"
+                },
+                {
+                  "key": "orderIndex",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "durationSeconds",
+                  "value": "300",
+                  "type": "text"
+                },
+                {
+                  "key": "isFree",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/sections/:sectionId/topics",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "sections", ":sectionId", "topics"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Add a new topic to a section. Supports file uploads for video and attachments. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get course curriculum with sections and topics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/curriculum",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "curriculum"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get complete course curriculum with all sections and topics in proper order"
+          },
+          "response": []
+        },
+        {
+          "name": "Get complete course data including all related information",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/full",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "full"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get complete course details including all related data (instructor, category, tags, sections, topics, reviews, enrollments)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get complete course data by slug or name with assessments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/by-slug/:slugOrName/full",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "by-slug", ":slugOrName", "full"],
+              "variable": [
+                {
+                  "key": "slugOrName",
+                  "value": "full-stack-web-development",
+                  "description": "Course slug or name"
+                }
+              ]
+            },
+            "description": "Retrieves complete course data using course slug or name. Includes assessments/quizzes in each section for frontend display."
+          },
+          "response": []
+        },
+        {
+          "name": "Get course content structure including sections and topics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:id/content",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":id", "content"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get course content structure with sections and topics"
+          },
+          "response": []
+        },
+        {
+          "name": "Get course information by ID, slug, or name (includes curriculum)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseIdOrName",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseIdOrName"],
+              "variable": [
+                {
+                  "key": "courseIdOrName",
+                  "value": "introduction-to-react",
+                  "description": "Course ID, slug, or name"
+                }
+              ]
+            },
+            "description": "Get complete course information. Supports course ID, slug (e.g., 'introduction-to-react'), or full course name (e.g., 'Introduction to React'). Returns all course details including instructor, curriculum, reviews, and metadata."
+          },
+          "response": []
+        },
+        {
+          "name": "Get comprehensive course overview (includes curriculum details)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:id/overview",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":id", "overview"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get comprehensive course overview including course details, instructor information with profile, learning objectives, requirements, tags, reviews, ratings, and statistics - similar to Udemy course overview page"
+          },
+          "response": []
+        },
+        {
+          "name": "Get all courses (with pagination and filtering)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10, max: 100)"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Filter by course status",
+                  "disabled": true
+                },
+                {
+                  "key": "instructorId",
+                  "value": "",
+                  "description": "Filter by instructor ID",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "",
+                  "description": "Filter by category ID",
+                  "disabled": true
+                },
+                {
+                  "key": "level",
+                  "value": "",
+                  "description": "Filter by course level",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get all courses with pagination and optional filtering by status, instructor, category, and level"
+          },
+          "response": []
+        },
+        {
+          "name": "Search courses by category name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/search/by-category?categoryName=Web Development&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "search", "by-category"],
+              "query": [
+                {
+                  "key": "categoryName",
+                  "value": "Web Development",
+                  "description": "Category name to search for (case-insensitive)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10, max: 100)"
+                }
+              ]
+            },
+            "description": "Search courses by category name (case-insensitive search)"
+          },
+          "response": []
+        },
+        {
+          "name": "Search courses by course name/title",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/search/by-name?q=React&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "search", "by-name"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "React",
+                  "description": "Search query to match against course titles (case-insensitive)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10, max: 100)"
+                }
+              ]
+            },
+            "description": "Search courses by course name/title (case-insensitive search)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get detailed instructor information for a course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/instructor",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "instructor"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get detailed instructor information for a specific course including profile, bio, and course statistics"
+          },
+          "response": []
+        },
+        {
+          "name": "Get paginated reviews for a course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/reviews?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "reviews"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10)"
+                },
+                {
+                  "key": "rating",
+                  "value": "",
+                  "description": "Filter by rating (1-5)",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get paginated reviews for a course with optional rating filter"
+          },
+          "response": []
+        },
+        {
+          "name": "Get aggregated course metrics and metadata",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/meta",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "meta"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get course metadata including total duration, total lectures, average rating, rating count, total students, and last updated date"
+          },
+          "response": []
+        },
+        {
+          "name": "Get instructor's courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/instructors/:id/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "instructors", ":id", "courses"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "clinstructor001",
+                  "description": "Instructor ID"
+                }
+              ]
+            },
+            "description": "Get all courses for a specific instructor"
+          },
+          "response": []
+        },
+        {
+          "name": "Deletes a section and all its associated topics",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/courses/sections/:sectionId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "sections", ":sectionId"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Delete a section and all its associated topics. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Deletes a specific topic",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/courses/topics/:topicId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "topics", ":topicId"],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Delete a specific topic. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Updates an existing section with new data",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Section Title\",\n  \"description\": \"Updated section description\",\n  \"orderIndex\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/sections/:sectionId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "sections", ":sectionId"],
+              "variable": [
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Update an existing section with new data. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "New Request",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Updated Topic Title",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Updated topic description",
+                  "type": "text"
+                },
+                {
+                  "key": "durationSeconds",
+                  "value": "600",
+                  "type": "text"
+                },
+                {
+                  "key": "isFree",
+                  "value": "false",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/topics/:topicId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "topics", ":topicId"],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Update an existing topic with new data. Supports file uploads for video and attachments. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "New Request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses/:courseId/sections",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", ":courseId", "sections"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get all sections for a specific course"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Progress",
+      "item": [
+        {
+          "name": "Create or Update Topic Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topicId\": \"cltopic001\",\n  \"isCompleted\": false,\n  \"videoPosition\": 300,\n  \"completionPercentage\": 50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/progress/topics",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "topics"]
+            },
+            "description": "Create or update progress for a topic. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Topic Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/topics/:topicId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "topics", ":topicId"],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Get progress for a specific topic. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Topic Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isCompleted\": true,\n  \"videoPosition\": 600,\n  \"completionPercentage\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/progress/topics/:topicId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "topics", ":topicId"],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Update progress for a specific topic. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Topic Completed",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isCompleted\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/progress/topics/:topicId/completion",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "topics", ":topicId", "completion"],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "cltopic001"
+                }
+              ]
+            },
+            "description": "Mark a topic as completed or incomplete. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Sync Topic Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topicId\": \"cltopic001\",\n  \"videoPosition\": 450,\n  \"completionPercentage\": 75,\n  \"isCompleted\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/progress/topics/sync",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "topics", "sync"]
+            },
+            "description": "Sync video progress for a topic. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Bulk Update Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"updates\": [\n    {\n      \"topicId\": \"cltopic001\",\n      \"isCompleted\": true,\n      \"videoPosition\": 600,\n      \"completionPercentage\": 100\n    },\n    {\n      \"topicId\": \"cltopic002\",\n      \"isCompleted\": false,\n      \"videoPosition\": 300,\n      \"completionPercentage\": 50\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/progress/topics/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "topics", "bulk"]
+            },
+            "description": "Bulk update progress records for multiple topics. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/courses/:courseId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "courses", ":courseId"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get course progress overview for the authenticated user. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Section Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/courses/:courseId/sections/:sectionId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "courses", ":courseId", "sections", ":sectionId"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                },
+                {
+                  "key": "sectionId",
+                  "value": "clsection001"
+                }
+              ]
+            },
+            "description": "Get progress for a specific section in a course. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Course Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/courses/:courseId/reset",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "courses", ":courseId", "reset"],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Reset all progress for a course. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Progress Stats",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/user/stats",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "user", "stats"]
+            },
+            "description": "Get user progress statistics. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Courses Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/user/courses?isCompleted=false&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "user", "courses"],
+              "query": [
+                {
+                  "key": "isCompleted",
+                  "value": "false",
+                  "description": "Filter by completion status (optional)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page (default: 10)"
+                }
+              ]
+            },
+            "description": "Get progress for all enrolled courses. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recent Activity",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/user/recent-activity?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "user", "recent-activity"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of recent activities (default: 10)"
+                }
+              ]
+            },
+            "description": "Get recent learning activity. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Continue Learning",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/user/continue-learning?limit=5",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "user", "continue-learning"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "description": "Number of courses to return (default: 5)"
+                }
+              ]
+            },
+            "description": "Get courses to continue learning. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Course Students Progress (Instructor/Admin)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/admin/courses/:courseId/students?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "admin", "courses", ":courseId", "students"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page (default: 20)"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789"
+                }
+              ]
+            },
+            "description": "Get progress for all students in a course. Instructor/Admin only. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Progress Analytics Overview (Admin)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/admin/analytics/overview",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "admin", "analytics", "overview"]
+            },
+            "description": "Get progress analytics overview. Admin only. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Instructor Analytics",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/instructor/analytics/overview",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "instructor", "analytics", "overview"]
+            },
+            "description": "Get instructor progress analytics. Instructor/Admin only. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/search?courseId=clabc123xyz789&isCompleted=true",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "search"],
+              "query": [
+                {
+                  "key": "courseId",
+                  "value": "clabc123xyz789",
+                  "description": "Filter by course ID (optional)"
+                },
+                {
+                  "key": "isCompleted",
+                  "value": "true",
+                  "description": "Filter by completion status (optional)"
+                }
+              ]
+            },
+            "description": "Search and filter progress records. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Batch Mark Topics as Completed",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\"cltopic001\", \"cltopic002\", \"cltopic003\"]"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/progress/batch/mark-completed",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "batch", "mark-completed"]
+            },
+            "description": "Mark multiple topics as completed. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete All User Progress",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const accessToken = pm.collectionVariables.get('access_token');",
+                  "if (!accessToken) {",
+                  "  console.warn('Access token is not set. Login first.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/progress/user/data",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "user", "data"]
+            },
+            "description": "Delete all progress data for the authenticated user. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Progress Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/progress/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "progress", "health"]
+            },
+            "description": "Progress module health check endpoint"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Create Course",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const accessToken = pm.collectionVariables.get('access_token');",
+              "if (!accessToken) {",
+              "  console.warn('Access token is not set. Login first.');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Full Stack Web Development\",\n  \"description\": \"Learn to build modern web applications\",\n  \"categoryId\": \"clcategory001\",\n  \"price\": 99.99,\n  \"discountedPrice\": 79.99\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/courses",
+          "host": ["{{base_url}}"],
+          "path": ["api", "courses"]
+        },
+        "description": "Create a new course. Requires authentication."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Course",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const accessToken = pm.collectionVariables.get('access_token');",
+              "if (!accessToken) {",
+              "  console.warn('Access token is not set. Login first.');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated Course Title\",\n  \"description\": \"Updated description\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/courses/:id",
+          "host": ["{{base_url}}"],
+          "path": ["api", "courses", ":id"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "clabc123xyz789"
+            }
+          ]
+        },
+        "description": "Update an existing course. Requires authentication."
+      },
+      "response": []
+    },
+    {
+      "name": "Publish Course",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const accessToken = pm.collectionVariables.get('access_token');",
+              "if (!accessToken) {",
+              "  console.warn('Access token is not set. Login first.');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/courses/:id/publish",
+          "host": ["{{base_url}}"],
+          "path": ["api", "courses", ":id", "publish"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "clabc123xyz789"
+            }
+          ]
+        },
+        "description": "Publish a course (change status to PUBLISHED). Requires authentication."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Course Overview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/courses/:id/overview",
+          "host": ["{{base_url}}"],
+          "path": ["api", "courses", ":id", "overview"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "clabc123xyz789"
+            }
+          ]
+        },
+        "description": "Get comprehensive course overview including details, instructor info, reviews, and statistics"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Course Content",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/courses/:id/content",
+          "host": ["{{base_url}}"],
+          "path": ["api", "courses", ":id", "content"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "clabc123xyz789"
+            }
+          ]
+        },
+        "description": "Get course content structure with sections and topics"
+      },
+      "response": []
+    },
+    {
+      "name": "Get all course list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/courses?page=1&limit=10",
+          "host": ["{{base_url}}"],
+          "path": ["api", "courses"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Get all courses with pagination"
+      },
+      "response": []
+    },
+    {
+      "name": "course curriculum",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/courses/:courseId/curriculum",
+          "host": ["{{base_url}}"],
+          "path": ["api", "courses", ":courseId", "curriculum"],
+          "variable": [
+            {
+              "key": "courseId",
+              "value": "clabc123xyz789"
+            }
+          ]
+        },
+        "description": "Get course curriculum with sections and topics"
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/courses/:courseId/meta",
+          "host": ["{{base_url}}"],
+          "path": ["api", "courses", ":courseId", "meta"],
+          "variable": [
+            {
+              "key": "courseId",
+              "value": "clabc123xyz789"
+            }
+          ]
+        },
+        "description": "Get course metadata"
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/courses/:courseId/full",
+          "host": ["{{base_url}}"],
+          "path": ["api", "courses", ":courseId", "full"],
+          "variable": [
+            {
+              "key": "courseId",
+              "value": "clabc123xyz789"
+            }
+          ]
+        },
+        "description": "Get complete course data including all related information"
+      },
+      "response": []
+    }
+  ]
+}
